@@ -1,6 +1,12 @@
 use serde::Deserialize;
 use std::{path::Path, process::Command};
 
+pub const DEFAULT_VIDEO_ENCODER: &str = if cfg!(target_os = "macos") {
+    "hevc_videotoolbox"
+} else {
+    "hevc_nvenc"
+};
+
 #[derive(Debug, Deserialize, PartialEq)]
 pub struct MediaInfo {
     #[serde(default)]
@@ -260,14 +266,7 @@ pub fn reencode_video(infile: &str, outfile: &str, encode_info: VideoEncodeInfo)
             args.extend(["-b:v", bitrate_str.as_str()]);
         }
         if encode_info.hardware_encode {
-            args.extend([
-                "-c:v",
-                if cfg!(target_os = "macos") {
-                    "hevc_videotoolbox"
-                } else {
-                    "hevc_nvenc"
-                },
-            ]);
+            args.extend(["-c:v", DEFAULT_VIDEO_ENCODER]);
         }
     }
 
